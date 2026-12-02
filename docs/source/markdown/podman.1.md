@@ -139,6 +139,7 @@ Default state dir configured in `containers-storage.conf(5)`.
 #### **--runtime**=*value*
 
 Name of the OCI runtime as specified in containers.conf or absolute path to the OCI compatible binary used to run containers.
+Remote clients use the runtime name configured on the server.
 
 #### **--runtime-flag**=*flag*
 
@@ -332,7 +333,7 @@ Namespace file handles are stored to allow rejoining the existing user and mount
 
 The Podman command can be used with remote services using the `--remote` flag. Connections can
 be made using local unix domain sockets, ssh or directly to tcp sockets. When specifying the
-podman --remote flag, only the global options `--url`, `--identity`, `--log-level`, `--connection` are used.
+podman --remote flag, only the global options `--url`, `--identity`, `--log-level`, `--connection`, `--runtime` are used.
 
 Connection information can also be managed using the containers.conf file.
 

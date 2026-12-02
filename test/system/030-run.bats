@@ -562,10 +562,9 @@ json-file | f
     assert "$output" == "../usr/share/zoneinfo/Europe/Berlin" "localtime is linked correctly"
 }
 
-# run with --runtime should preserve the named runtime
 # bats test_tags=ci:parallel
 @test "podman run : full path to --runtime is preserved" {
-    skip_if_remote "podman-remote does not support --runtime option"
+    skip_if_remote "remote --runtime uses a configured runtime name"
 
     # Get configured runtime
     run_podman info --format '{{.Host.OCIRuntime.Path}}'
@@ -584,6 +583,25 @@ json-file | f
     run_podman wait $cid
     run_podman rm $cid
     rm -f $new_runtime
+}
+
+# bats test_tags=ci:parallel
+@test "podman --runtime selects a configured runtime for create and run" {
+    run_podman info --format '{{.Host.OCIRuntime.Name}}'
+    run_podman --runtime "$output" run --rm $IMAGE true
+    run_podman 125 create --runtime nonexistent-runtime $IMAGE true
+    assert "$output" =~ "OCI runtime .*nonexistent-runtime"
+    run_podman 125 --runtime nonexistent-runtime run --rm $IMAGE true
+    assert "$output" =~ "OCI runtime .*nonexistent-runtime"
+}
+
+# bats test_tags=ci:parallel
+@test "podman remote start uses the container's saved runtime" {
+    is_remote || skip "the local engine validates the global runtime at startup"
+
+    run_podman create --rm $IMAGE echo started
+    run_podman --runtime nonexistent-runtime start --attach "$output"
+    assert "$output" == "started"
 }
 
 # bats test_tags=ci:parallel

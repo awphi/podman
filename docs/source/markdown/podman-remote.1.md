@@ -50,6 +50,10 @@ Identity value resolution precedence:
 
 Log messages above specified level: debug, info, warn, error (default), fatal or panic
 
+#### **--runtime**=*name*
+
+Name of the OCI runtime as specified in containers.conf used to run containers.
+
 #### **--url**=*value*
 
 URL to access Podman service (default from `containers.conf`, rootless "unix:///run/user/$UID/podman/podman.sock" or as root "unix:///run/podman/podman.sock).

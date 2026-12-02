@@ -106,6 +106,9 @@ func init() {
 func commonFlags(cmd *cobra.Command) error {
 	var err error
 	flags := cmd.Flags()
+	if registry.IsRemote() && flags.Changed("runtime") {
+		cliVals.OCIRuntime = registry.PodmanConfig().RuntimePath
+	}
 	cliVals.Net, err = common.NetFlagsToNetOptions(nil, *flags)
 	if err != nil {
 		return err

@@ -728,7 +728,6 @@ var _ = Describe("Verify podman containers.conf usage", func() {
 	})
 
 	It("podman containers.conf runtime", func() {
-		SkipIfRemote("--runtime option is not available for remote commands")
 		conffile := filepath.Join(podmanTest.TempDir, "container.conf")
 		err := os.WriteFile(conffile, []byte("[engine]\nruntime=\"testruntime\"\n"), 0o755)
 		Expect(err).ToNot(HaveOccurred())
@@ -737,7 +736,11 @@ var _ = Describe("Verify podman containers.conf usage", func() {
 		result := podmanTest.Podman([]string{"--help"})
 		result.WaitWithDefaultTimeout()
 		Expect(result).Should(ExitCleanly())
-		Expect(result.OutputToString()).To(ContainSubstring("Path to the OCI-compatible binary used to run containers. (default \"testruntime\")"))
+		defaultValue := HaveSuffix(`(default "testruntime")`)
+		if IsRemote() {
+			defaultValue = Not(ContainSubstring("(default "))
+		}
+		Expect(result.OutputToStringArray()).To(ContainElement(And(ContainSubstring("--runtime string"), defaultValue)))
 	})
 
 	It("podman default_rootless_network_cmd", func() {

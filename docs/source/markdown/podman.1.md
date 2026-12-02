@@ -139,7 +139,7 @@ Default state dir configured in `containers-storage.conf(5)`.
 #### **--runtime**=*value*
 
 Name of the OCI runtime as specified in containers.conf or absolute path to the OCI compatible binary used to run containers.
-Remote clients use the runtime name configured on the server.
+With a remote client, the runtime is resolved on the server.
 
 #### **--runtime-flag**=*flag*
 

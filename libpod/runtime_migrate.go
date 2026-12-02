@@ -55,11 +55,10 @@ func (r *Runtime) Migrate(newRuntime string, migrateDB bool) error {
 	runtimeChangeRequested := newRuntime != ""
 	var requestedRuntime OCIRuntime
 	if runtimeChangeRequested {
-		runtime, exists := r.ociRuntimes[newRuntime]
-		if !exists {
-			return fmt.Errorf("change to runtime %q requested but no such runtime is defined: %w", newRuntime, define.ErrInvalidArg)
+		requestedRuntime, err = r.getOCIRuntime(newRuntime)
+		if err != nil {
+			return err
 		}
-		requestedRuntime = runtime
 	}
 
 	for _, ctr := range allCtrs {

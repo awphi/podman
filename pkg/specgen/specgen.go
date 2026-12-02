@@ -117,7 +117,7 @@ type ContainerBasicConfig struct {
 	// Only available when RestartPolicy is set to "on-failure".
 	// Optional.
 	RestartRetries *uint `json:"restart_tries,omitempty"`
-	// OCIRuntime is the name of the OCI runtime that will be used to create
+	// OCIRuntime is the name or absolute path of the OCI runtime used to create
 	// the container.
 	// If not specified, the default will be used.
 	// Optional.

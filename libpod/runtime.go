@@ -1055,6 +1055,19 @@ func (r *Runtime) DefaultOCIRuntime() OCIRuntime {
 	return r.defaultOCIRuntime
 }
 
+func (r *Runtime) getOCIRuntime(name string) (OCIRuntime, error) {
+	if name == "" {
+		return r.defaultOCIRuntime, nil
+	}
+	if runtime, ok := r.ociRuntimes[name]; ok {
+		return runtime, nil
+	}
+	if filepath.IsAbs(name) {
+		return newConmonOCIRuntime(name, []string{name}, r.conmonPath, r.runtimeFlags, r.config)
+	}
+	return nil, fmt.Errorf("requested OCI runtime %s is not available: %w", name, define.ErrInvalidArg)
+}
+
 // RuntimeFeatures returns the raw output of an OCI runtime's
 // "features" command by its name.
 // It returns an empty string if the runtime doesn't exist or

@@ -703,14 +703,12 @@ func rootFlags(cmd *cobra.Command, podmanConfig *entities.PodmanConfig) {
 	}
 	runtimeFlagName := "runtime"
 	runtimeDefault := ""
-	runtimeHelp := "Name of an OCI runtime configured on the server for create and run"
 	runtimeCompletion := completion.AutocompleteNone
 	if !registry.IsRemote() {
 		runtimeDefault = podmanConfig.ContainersConfDefaultsRO.Engine.OCIRuntime
-		runtimeHelp = "Path to the OCI-compatible binary used to run containers."
 		runtimeCompletion = completion.AutocompleteDefault
 	}
-	pFlags.StringVar(&podmanConfig.RuntimePath, runtimeFlagName, runtimeDefault, runtimeHelp)
+	pFlags.StringVar(&podmanConfig.RuntimePath, runtimeFlagName, runtimeDefault, "Name or absolute path of the OCI runtime used to run containers")
 	_ = cmd.RegisterFlagCompletionFunc(runtimeFlagName, runtimeCompletion)
 
 	storageOptFlagName := "storage-opt"

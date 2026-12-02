@@ -364,14 +364,9 @@ func (r *Runtime) setupContainer(ctx context.Context, ctr *Container) (_ *Contai
 
 	ctr.valid = true
 	ctr.state.State = define.ContainerStateConfigured
-	if ctr.config.OCIRuntime == "" {
-		ctr.ociRuntime = r.defaultOCIRuntime
-	} else {
-		ociRuntime, ok := r.ociRuntimes[ctr.config.OCIRuntime]
-		if !ok {
-			return nil, fmt.Errorf("requested OCI runtime %s is not available: %w", ctr.config.OCIRuntime, define.ErrInvalidArg)
-		}
-		ctr.ociRuntime = ociRuntime
+	ctr.ociRuntime, err = r.getOCIRuntime(ctr.config.OCIRuntime)
+	if err != nil {
+		return nil, err
 	}
 
 	// Check NoCgroups support

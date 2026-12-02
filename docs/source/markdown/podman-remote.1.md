@@ -50,9 +50,9 @@ Identity value resolution precedence:
 
 Log messages above specified level: debug, info, warn, error (default), fatal or panic
 
-#### **--runtime**=*name*
+#### **--runtime**=*value*
 
-Name of the OCI runtime as specified in containers.conf used to run containers.
+Name configured in containers.conf or absolute path to the OCI runtime on the server for **create** and **run**.
 
 #### **--url**=*value*
 

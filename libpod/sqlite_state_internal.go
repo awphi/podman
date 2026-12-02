@@ -6,11 +6,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"slices"
 	"sort"
-	"strings"
 	"sync"
 
 	"github.com/sirupsen/logrus"
@@ -284,37 +282,9 @@ func finalizeCtrSqlite(ctr *Container) error {
 	ctr.lock = lock
 
 	// Get the OCI runtime
-	if ctr.config.OCIRuntime == "" {
-		ctr.ociRuntime = ctr.runtime.defaultOCIRuntime
-	} else {
-		// Handle legacy containers which might use a literal path for
-		// their OCI runtime name.
-		runtimeName := ctr.config.OCIRuntime
-		ociRuntime, ok := ctr.runtime.ociRuntimes[runtimeName]
-		if !ok {
-			runtimeSet := false
-
-			// If the path starts with a / and exists, make a new
-			// OCI runtime for it using the full path.
-			if strings.HasPrefix(runtimeName, "/") {
-				if stat, err := os.Stat(runtimeName); err == nil && !stat.IsDir() {
-					newOCIRuntime, err := newConmonOCIRuntime(runtimeName, []string{runtimeName}, ctr.runtime.conmonPath, ctr.runtime.runtimeFlags, ctr.runtime.config)
-					if err == nil {
-						// TODO: There is a potential risk of concurrent map modification here.
-						// This is an unlikely case, though.
-						ociRuntime = newOCIRuntime
-						ctr.runtime.ociRuntimes[runtimeName] = ociRuntime
-						runtimeSet = true
-					}
-				}
-			}
-
-			if !runtimeSet {
-				// Use a MissingRuntime implementation
-				ociRuntime = getMissingRuntime(runtimeName, ctr.runtime)
-			}
-		}
-		ctr.ociRuntime = ociRuntime
+	ctr.ociRuntime, err = ctr.runtime.getOCIRuntime(ctr.config.OCIRuntime)
+	if err != nil {
+		ctr.ociRuntime = getMissingRuntime(ctr.config.OCIRuntime, ctr.runtime)
 	}
 
 	ctr.valid = true

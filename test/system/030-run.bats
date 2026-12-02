@@ -564,8 +564,6 @@ json-file | f
 
 # bats test_tags=ci:parallel
 @test "podman run : full path to --runtime is preserved" {
-    skip_if_remote "remote --runtime uses a configured runtime name"
-
     # Get configured runtime
     run_podman info --format '{{.Host.OCIRuntime.Path}}'
     runtime="$output"
